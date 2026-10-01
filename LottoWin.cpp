@@ -22,7 +22,7 @@
 #define APP_NAME    ("LottoWin")
 #define UI_PAD      (12)
 #define OPT_CY      (20)
-#define OPT_CX      (180)
+#define OPT_CX      (220)
 #define CMD_CX      (64)
 #define CMD_CY      (64)
 #define RESULTS_CY  (23)
@@ -86,7 +86,7 @@ EXTERN_C DWORD   gen_seeds      (UINT count, DWORD64 *seeds);
 
 // forward declarations
 INT              compare        (const void* arg1, const void* arg2);
-VOID             get_picks      (UINT draw, UINT pool, DWORD64* seeds, PUINT line);
+VOID             get_picks      (UINT draw, UINT pool, DWORD64* seeds, PUINT line, UINT sort);
 VOID             msg_box        (PCSTR pszFormat, ...);
 VOID             paint_pick     (HDC hdc, PRECT prc, DWORD pick);
 LRESULT CALLBACK subproc_cmd    (HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
@@ -207,8 +207,7 @@ LRESULT CALLBACK wndproc(HWND hwnd_app, UINT message, WPARAM wParam, LPARAM lPar
         RECT        rcClient;
         HWND        hwnd;
         HMONITOR    hMonitor;
-        BOOL        dark = TRUE;
-        MONITORINFO mi   = { sizeof(mi) };
+        MONITORINFO mi = { sizeof(mi) };
 
         g.font_num = CreateFontA(-14, 0, 0, 0, FW_MEDIUM, 0, 0, 0, 0, OUT_TT_ONLY_PRECIS, 0, CLEARTYPE_QUALITY, 0, "Consolas");
         g.font_txt = CreateFontA(-15, 0, 0, 0, FW_MEDIUM, 0, 0, 0, 0, OUT_TT_ONLY_PRECIS, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
@@ -244,7 +243,6 @@ LRESULT CALLBACK wndproc(HWND hwnd_app, UINT message, WPARAM wParam, LPARAM lPar
         INT  y = mi.rcWork.top  + (RECT_CY(mi.rcWork) - cy) / 2;
 
         SetWindowPos(hwnd_app, 0, x, y, cx, cy, SWP_NOZORDER);
-        DwmSetWindowAttribute(hwnd_app, DWMWINDOWATTRIBUTE::DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 	} break;
 
     case WM_PAINT: {
@@ -322,10 +320,14 @@ LRESULT CALLBACK subproc_cmd(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
 
     case WM_LBUTTONUP: {
         gen_seeds(g.game->main_pick + g.game->xtra_pick, g.seeds);
-        get_picks(g.game->main_pick, g.game->main_pool, g.seeds, g.picks);
 
-        if (g.game->xtra_pick)
-            get_picks(g.game->xtra_pick, g.game->xtra_pool, g.seeds, &g.picks[g.game->main_pick]);
+		if (g.game->xtra_pick && !g.game->xtra_pool)
+            get_picks(g.game->main_pick + g.game->xtra_pick, g.game->main_pool, g.seeds, g.picks, g.game->main_pick);   // get the xtra pick from the main pool [Irish Lotto]
+        else
+            get_picks(g.game->main_pick,                     g.game->main_pool, g.seeds, g.picks, g.game->main_pick);
+
+        if (g.game->xtra_pick && g.game->xtra_pool)
+            get_picks(g.game->xtra_pick, g.game->xtra_pool, g.seeds, &g.picks[g.game->main_pick], g.game->xtra_pick);
 
         InvalidateRect(g.hwnd, &g.rcResults, TRUE);
 
@@ -442,7 +444,7 @@ LRESULT CALLBACK subproc_opt(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
 
 // get_picks - get the picks based on the number of balls to draw and the size of the pool
 //================================================================================================================================================================================
-VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line) {
+VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line, UINT sort) {
     UINT drum[96];
 
     // fill the drum with balls
@@ -457,8 +459,8 @@ VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line) {
         memmove(&drum[pick], &drum[pick + 1], pool - pick - 1);
     }
 
-    if (picks > 1)
-        qsort(line, picks, sizeof(UINT), compare);
+    if (sort > 1)
+        qsort(line, sort, sizeof(UINT), compare);
 }
 
 // compare - qsort compare function
