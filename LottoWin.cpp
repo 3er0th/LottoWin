@@ -452,13 +452,13 @@ VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line, UINT sort) {
         drum[i] = i;
 
     // draw each ball
-    for (UINT i = 0, pick; i < picks; i++, pool--) {
-        pick = seeds[i] % pool;
+    for (UINT i = 0; i < picks; i++, pool--) {
+         UINT p = seeds[i] % pool;
 
-        line[i] = drum[pick] + 1;
+        line[i] = drum[p] + 1;
 
-        for (UINT j = pick; j < pool; j++)
-			drum[j] = drum[j + 1];
+        for (; p < pool; p++)
+			drum[p] = drum[p + 1];
     }
 
     if (sort > 1)
