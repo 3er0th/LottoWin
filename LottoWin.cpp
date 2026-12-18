@@ -445,18 +445,20 @@ LRESULT CALLBACK subproc_opt(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
 // get_picks - get the picks based on the number of balls to draw and the size of the pool
 //================================================================================================================================================================================
 VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line, UINT sort) {
-    UINT drum[96];
+    UINT drum[96] = { };
 
     // fill the drum with balls
     for (UINT i = 0; i < pool; i++)
-        drum[i] = i + 1;
+        drum[i] = i;
 
     // draw each ball
     for (UINT i = 0, pick; i < picks; i++, pool--) {
         pick = seeds[i] % pool;
 
-        line[i] = drum[pick];
-        memmove(&drum[pick], &drum[pick + 1], pool - pick - 1);
+        line[i] = drum[pick] + 1;
+
+        for (UINT j = pick; j < pool; j++)
+			drum[j] = drum[j + 1];
     }
 
     if (sort > 1)
