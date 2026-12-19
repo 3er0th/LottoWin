@@ -213,7 +213,7 @@ LRESULT CALLBACK wndproc(HWND hwnd_app, UINT message, WPARAM wParam, LPARAM lPar
         g.font_txt = CreateFontA(-15, 0, 0, 0, FW_MEDIUM, 0, 0, 0, 0, OUT_TT_ONLY_PRECIS, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
 
         for (UINT i = 0; i < g.game_count; i++) {
-            hwnd = CreateWindowA("BUTTON", 0, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, UI_PAD, UI_PAD + (i * (OPT_CY + UI_PAD)), OPT_CX, OPT_CY, hwnd_app, (HMENU)IDC_OPT + i, 0, 0);
+            hwnd = CreateWindowA("BUTTON", 0, WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, UI_PAD, UI_PAD + (i * (OPT_CY + UI_PAD)), OPT_CX, OPT_CY, hwnd_app, (HMENU)IDC_OPT + i, 0, 0);
             SetWindowSubclass(hwnd, &subproc_opt, IDC_OPT + i, i);
 
             if (i == 0)
@@ -444,16 +444,16 @@ LRESULT CALLBACK subproc_opt(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
 
 // get_picks - get the picks based on the number of balls to draw and the size of the pool
 //================================================================================================================================================================================
-VOID get_picks(UINT picks, UINT pool, DWORD64* seeds, PUINT line, UINT sort) {
-    UINT drum[96] = { };
+VOID get_picks(UINT picks, UINT pool, DWORD64 seeds[], UINT line[], UINT sort) {
+    UINT i, p, drum[96] = { };
 
     // fill the drum with balls
-    for (UINT i = 0; i < pool; i++)
+    for (i = 0; i < pool; i++)
         drum[i] = i;
 
     // draw each ball
-    for (UINT i = 0; i < picks; i++, pool--) {
-         UINT p = seeds[i] % pool;
+    for(i = 0; i < picks; i++, pool--) {
+        p = seeds[i] % pool;
 
         line[i] = drum[p] + 1;
 
@@ -482,14 +482,4 @@ VOID msg_box(PCSTR pszFormat, ...) {
     vsprintf_s(szBuf, _countof(szBuf), pszFormat, args);
 
     MessageBoxA(g.hwnd, szBuf, APP_NAME, MB_ICONSTOP);
-}
-
-// memset - implementation of the memset function using the STOSB instruction. The NTDLL memset can't be used by the compiler for struct initialization
-//=================================================================================================================================================================================
-EXTERN_C {
-#pragma function(memset)
-    PVOID __cdecl memset(PVOID dst, int value, size_t count) {
-        __stosb((PBYTE)dst, value, count);
-        return dst;
-    }
 }
