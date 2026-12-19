@@ -71,7 +71,7 @@ typedef struct Global_t {
     pGame_t games;              // Game data
     pGame_t game;               // Pointer to the currently selected game
     RECT    rcResults;          // Rectangle of the results area
-    UINT   picks[MAX_PICKS];   // Picks for each game drawn (main + extra)
+    UINT    picks[MAX_PICKS];   // Picks for each game drawn (main + extra)
     UINT    game_count;         // Number of available games
     BOOL    close;              // Set to true when the application should close
     State_e btn_state;          // State of the button (normal, hover or pressed)
@@ -471,9 +471,8 @@ INT compare(const void* arg1, const void* arg2) {
     return *((PUINT)arg1) - *((PUINT)arg2);
 }
 
-/*
-** msg_box - display a message box with formatted text
-***************************************************************************************************/
+// msg_box - display a message box with formatted text
+//================================================================================================================================================================================
 VOID msg_box(PCSTR pszFormat, ...) {
     va_list args;
     CHAR    szBuf[256];
